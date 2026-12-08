@@ -1,5 +1,6 @@
 // Test de bout en bout (2 utilisateurs) : npm run db:start && npm run build && npx next start -p 3000
 // puis : node scripts/e2e-rooms.cjs /tmp
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { chromium, devices } = require('playwright');
 const OUT = process.argv[2];
 const BASE = 'http://localhost:3000';
