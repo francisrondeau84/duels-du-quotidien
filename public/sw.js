@@ -1,6 +1,7 @@
 // Service worker minimal : met en cache la coque de l'app pour un démarrage hors-ligne.
-const CACHE = "duels-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "duels-v2";
+// Pas de "/" en cache : la page d'accueil dépend de la session.
+const SHELL = ["/hors-ligne", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
@@ -18,9 +19,9 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
 
-  // Navigations : réseau d'abord, cache en secours.
+  // Navigations : toujours le réseau ; page "hors ligne" en secours.
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/")));
+    event.respondWith(fetch(request).catch(() => caches.match("/hors-ligne")));
     return;
   }
   // Assets statiques : cache d'abord.

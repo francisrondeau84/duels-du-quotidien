@@ -1,5 +1,6 @@
 import type { Challenge } from "@/lib/mock-data";
-import { Bell, Timer } from "lucide-react";
+import { Bell, ChevronDown, Timer } from "lucide-react";
+import Link from "next/link";
 import Countdown from "./Countdown";
 
 export default function ChallengeHeader({ challenge }: { challenge: Challenge }) {
@@ -10,9 +11,14 @@ export default function ChallengeHeader({ challenge }: { challenge: Challenge })
           {challenge.emoji}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-yellow-300">
-            {challenge.groupName} · +{challenge.points} pts
-          </p>
+          <Link
+            href="/groupes"
+            className="flex items-center gap-0.5 text-[11px] font-semibold uppercase tracking-wider text-yellow-300"
+          >
+            <span className="truncate">{challenge.groupName}</span>
+            <ChevronDown className="size-3 shrink-0" />
+            <span className="shrink-0">· +{challenge.points} pts</span>
+          </Link>
           <h1 className="truncate text-base font-bold leading-tight">{challenge.title}</h1>
           <p className="truncate text-xs text-white/60">{challenge.description}</p>
         </div>

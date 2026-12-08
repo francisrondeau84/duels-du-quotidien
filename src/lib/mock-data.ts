@@ -1,4 +1,5 @@
-// Données fictives — à remplacer par une vraie API plus tard.
+// Défi du jour et scores : encore fictifs (prochaines étapes).
+// Les groupes et leurs membres viennent de Supabase.
 
 export type Challenge = {
   id: string;
@@ -30,7 +31,7 @@ export const todayChallenge: Challenge = {
   points: 50,
   durationSec: 120,
   receivedAt: "14:37",
-  groupName: "Les Squatteurs",
+  groupName: "Mon groupe",
 };
 
 export const friends: Friend[] = [
@@ -41,4 +42,15 @@ export const friends: Friend[] = [
   { id: "4", name: "Malik", avatar: "🐸", color: "bg-emerald-500", points: 870, streak: 6, postedToday: true },
   { id: "5", name: "Chloé", avatar: "🦄", color: "bg-violet-500", points: 655, streak: 1, postedToday: false },
   { id: "6", name: "Nathan", avatar: "🐻", color: "bg-amber-700", points: 540, streak: 0, postedToday: false },
+];
+
+export const AVATAR_COLORS = [
+  "bg-orange-500",
+  "bg-sky-500",
+  "bg-pink-500",
+  "bg-emerald-500",
+  "bg-violet-500",
+  "bg-amber-600",
+  "bg-rose-500",
+  "bg-teal-500",
 ];

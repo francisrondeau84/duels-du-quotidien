@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { friends as initialFriends, todayChallenge } from "@/lib/mock-data";
+import { todayChallenge, type Friend } from "@/lib/mock-data";
 import CameraView from "./CameraView";
 import Leaderboard from "./Leaderboard";
 
 /** Partie interactive de l'écran principal : caméra + classement. */
-export default function HomeScreen() {
+export default function HomeScreen({ initialFriends }: { initialFriends: Friend[] }) {
   const [friends, setFriends] = useState(initialFriends);
   const [toast, setToast] = useState<string | null>(null);
   const submitted = friends.some((f) => f.isMe && f.postedToday);

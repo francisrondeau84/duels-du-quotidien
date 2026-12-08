@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Duels du quotidien
 
-## Getting Started
+Un défi surprise de 2 minutes par jour, à relever entre amis. PWA mobile-first :
+Next.js 16 (App Router) · Tailwind CSS v4 · Lucide · Supabase.
 
-First, run the development server:
+## Démarrer en local
+
+Prérequis : Node 20+, Docker.
 
 ```bash
+npm install
+npm run db:start          # Supabase local (Postgres, Auth, API, boîte mail de test)
+cp .env.example .env.local # puis colle l'URL et la clé "publishable" affichées par db:start
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- App : http://localhost:3000
+- E-mails de connexion (code à 6 chiffres) : http://127.0.0.1:54324 (Mailpit)
+- Tests de sécurité de la base : `npm run db:test`
+- Après une modif du schéma : `npm run db:reset && npm run db:types`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Passer sur un vrai projet Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Crée un projet sur supabase.com, puis `npx supabase link` et `npx supabase db push`
+   (applique `supabase/migrations`).
+2. Dans **Authentication > Email Templates > Magic Link**, mets le contenu de
+   `supabase/templates/magic_link.html` (il affiche le code `{{ .Token }}`).
+3. Dans **Authentication > URL Configuration** : Site URL = ton domaine,
+   et ajoute `https://ton-domaine/auth/confirm` aux Redirect URLs.
+4. Sur Vercel, définis `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   et `NEXT_PUBLIC_SITE_URL` (utilisée dans les liens d'invitation).
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+| Élément | Où |
+| --- | --- |
+| Schéma, RLS, fonctions (`create_room`, `join_room`, `get_invite_preview`, `regenerate_invite_code`) | `supabase/migrations/` |
+| Tests de sécurité SQL | `supabase/tests/rooms_rls.sql` |
+| Clients Supabase (navigateur / serveur / proxy) | `src/lib/supabase/` |
+| Rafraîchissement de session + protection des pages | `src/proxy.ts` |
+| Lecture des données côté serveur | `src/lib/dal.ts` |
+| Actions serveur (connexion, groupes) | `src/app/actions/` |
+| Partage d'invitation (copie + WhatsApp / iMessage) | `src/components/InviteShare.tsx`, `src/lib/invite.ts` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pages : `/connexion`, `/bienvenue`, `/` (jeu), `/groupes`, `/groupes/[id]`, `/rejoindre/[code]`.

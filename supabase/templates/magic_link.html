@@ -1,0 +1,8 @@
+<div style="font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:24px;text-align:center">
+  <h2 style="margin:0 0 8px">Duels du quotidien</h2>
+  <p style="color:#555;margin:0 0 20px">Voici ton code de connexion :</p>
+  <p style="font-size:36px;font-weight:700;letter-spacing:8px;margin:0 0 20px">{{ .Token }}</p>
+  <p style="color:#555;margin:0 0 20px">Ou connecte-toi directement :</p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#facc15;color:#000;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none">Me connecter</a>
+  <p style="color:#999;font-size:12px;margin-top:24px">Tu n'as rien demandé ? Ignore cet e-mail.</p>
+</div>
