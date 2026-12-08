@@ -38,7 +38,7 @@ async function HomeContent() {
   return (
     <>
       <ChallengeHeader challenge={{ ...todayChallenge, groupName: `${room.emoji} ${room.name}` }} />
-      <HomeScreen key={room.id} initialFriends={friends} />
+      <HomeScreen key={room.id} initialFriends={friends} groupLabel={`${room.emoji} ${room.name}`} />
     </>
   );
 }
