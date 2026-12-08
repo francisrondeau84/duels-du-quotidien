@@ -4,8 +4,11 @@ import { Suspense } from "react";
 import ChallengeHeader from "@/components/ChallengeHeader";
 import HomeScreen from "@/components/HomeScreen";
 import { primaryButtonClass } from "@/components/ui/Screen";
-import { getCurrentRoom, getRoomMembers, requireUser } from "@/lib/dal";
-import { AVATAR_COLORS, todayChallenge, type Friend } from "@/lib/mock-data";
+import TimezoneSync from "@/components/TimezoneSync";
+import WaitingForChallenge from "@/components/WaitingForChallenge";
+import { getCurrentRoom, getRoomMembers, getTodayChallenge, requireUser } from "@/lib/dal";
+import { AVATAR_COLORS, type Friend } from "@/lib/mock-data";
+import { CHALLENGE_END_HOUR, CHALLENGE_START_HOUR } from "@/lib/schedule-config";
 
 export default function Home() {
   return (
@@ -20,9 +23,15 @@ export default function Home() {
 async function HomeContent() {
   const user = await requireUser("/");
   const room = await getCurrentRoom();
-  if (!room) return <NoRoom name={user.displayName} />;
+  if (!room)
+    return (
+      <>
+        <TimezoneSync current={user.timezone} />
+        <NoRoom name={user.displayName} />
+      </>
+    );
 
-  const members = await getRoomMembers(room.id);
+  const [members, challenge] = await Promise.all([getRoomMembers(room.id), getTodayChallenge(room, user)]);
   // Scores fictifs à 0 en attendant la table des participations.
   const friends: Friend[] = members.map((m, i) => ({
     id: m.id,
@@ -37,9 +46,34 @@ async function HomeContent() {
 
   return (
     <>
-      <ChallengeHeader challenge={{ ...todayChallenge, groupName: `${room.emoji} ${room.name}` }} />
-      <HomeScreen key={room.id} initialFriends={friends} groupLabel={`${room.emoji} ${room.name}`} />
+      <TimezoneSync current={user.timezone} />
+      {challenge ? (
+        <>
+          <ChallengeHeader challenge={challenge} />
+          <HomeScreen key={challenge.id} challenge={challenge} initialFriends={friends} />
+        </>
+      ) : (
+        <>
+          <WaitingHeader roomLabel={`${room.emoji} ${room.name}`} />
+          <WaitingForChallenge startHour={CHALLENGE_START_HOUR} endHour={CHALLENGE_END_HOUR} />
+          <HomeScreen key={room.id} challenge={null} initialFriends={friends} />
+        </>
+      )}
     </>
+  );
+}
+
+function WaitingHeader({ roomLabel }: { roomLabel: string }) {
+  return (
+    <header className="px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
+      <Link
+        href="/groupes"
+        className="flex items-center justify-between rounded-2xl bg-white/10 p-3 ring-1 ring-white/15"
+      >
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-yellow-300">{roomLabel}</span>
+        <span className="text-xs text-white/50">Changer de groupe</span>
+      </Link>
+    </header>
   );
 }
 

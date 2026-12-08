@@ -2,11 +2,13 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import type { Challenge } from "@/lib/mock-data";
+import { CHALLENGE_DURATION_SEC, formatTimeIn, todayIn } from "@/lib/schedule-config";
 import { createClient } from "@/lib/supabase/server";
 
 export const CURRENT_ROOM_COOKIE = "duels_room";
 
-export type Profile = { id: string; displayName: string | null; avatar: string };
+export type Profile = { id: string; displayName: string | null; avatar: string; timezone: string };
 export type RoomSummary = {
   id: string;
   name: string;
@@ -31,11 +33,16 @@ export const getOptionalUser = cache(async (): Promise<Profile | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar")
+    .select("id, display_name, avatar, timezone")
     .eq("id", userId)
     .single();
 
-  return { id: userId, displayName: profile?.display_name ?? null, avatar: profile?.avatar ?? "😎" };
+  return {
+    id: userId,
+    displayName: profile?.display_name ?? null,
+    avatar: profile?.avatar ?? "😎",
+    timezone: profile?.timezone ?? "Europe/Paris",
+  };
 });
 
 /** Utilisateur connecté avec un pseudo ; sinon redirige vers la connexion ou l'accueil. */
@@ -105,4 +112,36 @@ export async function getInvitePreview(code: string) {
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_invite_preview", { p_code: code });
   return data?.[0] ?? null;
+}
+
+/**
+ * Défi du jour du groupe, s'il a déjà été libéré pour ce joueur (sinon null :
+ * le défi tombera à une heure surprise). "Aujourd'hui" = date locale du joueur.
+ */
+export async function getTodayChallenge(
+  room: { id: string; name: string; emoji: string },
+  user: Profile,
+): Promise<Challenge | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("daily_challenges")
+    .select("id, challenges!inner(emoji, title, description, points), daily_releases!inner(released_at)")
+    .eq("room_id", room.id)
+    .eq("day", todayIn(user.timezone))
+    .eq("daily_releases.user_id", user.id)
+    .maybeSingle();
+  const release = data?.daily_releases[0];
+  if (!data || !release) return null;
+
+  return {
+    id: data.id,
+    emoji: data.challenges.emoji,
+    title: data.challenges.title,
+    description: data.challenges.description,
+    points: data.challenges.points,
+    durationSec: CHALLENGE_DURATION_SEC,
+    releasedAt: release.released_at,
+    receivedAt: formatTimeIn(user.timezone, release.released_at),
+    groupName: `${room.emoji} ${room.name}`,
+  };
 }

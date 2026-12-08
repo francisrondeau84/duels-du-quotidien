@@ -1,14 +1,15 @@
-// Défi du jour et scores : encore fictifs (prochaines étapes).
-// Les groupes et leurs membres viennent de Supabase.
+// Types d'affichage partagés. Le défi du jour et les groupes viennent de Supabase ;
+// seuls les scores restent locaux (prochaine étape : les enregistrer).
 
 export type Challenge = {
-  id: string;
+  id: string; // id du défi du jour (daily_challenges)
   emoji: string;
   title: string;
   description: string;
   points: number;
-  durationSec: number; // temps imparti après réception du défi
-  receivedAt: string; // heure (aléatoire) d'envoi du défi au groupe
+  durationSec: number; // temps imparti après la notification
+  releasedAt: string; // ISO : notification reçue = départ du chrono
+  receivedAt: string; // même heure, formatée dans le fuseau du joueur (ex : 14:37)
   groupName: string;
 };
 
@@ -23,26 +24,7 @@ export type Friend = {
   isMe?: boolean;
 };
 
-export const todayChallenge: Challenge = {
-  id: "2026-12-08",
-  emoji: "🔵",
-  title: "Le truc le plus bleu",
-  description: "Prends en photo l'objet le plus bleu autour de toi.",
-  points: 50,
-  durationSec: 120,
-  receivedAt: "14:37",
-  groupName: "Mon groupe",
-};
 
-export const friends: Friend[] = [
-  { id: "1", name: "Léa", avatar: "🦊", color: "bg-orange-500", points: 1240, streak: 12, postedToday: true },
-  { id: "2", name: "Hugo", avatar: "🐼", color: "bg-sky-500", points: 1185, streak: 8, postedToday: true },
-  { id: "me", name: "Toi", avatar: "😎", color: "bg-yellow-400", points: 1090, streak: 5, postedToday: false, isMe: true },
-  { id: "3", name: "Inès", avatar: "🐙", color: "bg-pink-500", points: 980, streak: 3, postedToday: false },
-  { id: "4", name: "Malik", avatar: "🐸", color: "bg-emerald-500", points: 870, streak: 6, postedToday: true },
-  { id: "5", name: "Chloé", avatar: "🦄", color: "bg-violet-500", points: 655, streak: 1, postedToday: false },
-  { id: "6", name: "Nathan", avatar: "🐻", color: "bg-amber-700", points: 540, streak: 0, postedToday: false },
-];
 
 export const AVATAR_COLORS = [
   "bg-orange-500",

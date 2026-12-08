@@ -2,6 +2,7 @@
 // puis : node scripts/e2e-story.cjs /tmp
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { chromium, devices } = require('playwright');
+const { releaseToday } = require('./lib/release-today.cjs');
 const fs = require('fs');
 const OUT = process.argv[2], BASE = 'http://localhost:3000';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -51,8 +52,12 @@ async function getCode() {
   await p.locator('label:has(input[value="🏋️"])').click();
   await p.getByRole('button', { name: /Créer et inviter/ }).click();
   await p.waitForURL(/nouveau=1/);
+  const roomId = p.url().match(/groupes\/([0-9a-f-]{36})/)[1];
   await p.getByRole('button', { name: /Jouer dans ce groupe/ }).click();
   await p.waitForURL(BASE + '/');
+  await releaseToday(roomId);
+  await p.reload();
+  await p.getByLabel('Prendre la photo').waitFor();
 
   await p.locator('input[type=file]').setInputFiles({ name: 'tasse.jpg', mimeType: 'image/jpeg', buffer: photo });
   await p.getByRole('button', { name: /Envoyer/ }).click();

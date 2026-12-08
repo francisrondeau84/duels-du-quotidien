@@ -11,7 +11,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
-    "db:test": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q -f supabase/tests/rooms_rls.sql"
+    "db:test": "for f in supabase/tests/*.sql; do psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q -f $f || exit 1; done",
+    "push:keys": "web-push generate-vapid-keys",
+    "cron": "node --env-file=.env.local -e \"fetch((process.env.APP_URL||'http://localhost:3000')+'/api/cron/dispatch',{headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(console.log)\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -20,13 +22,15 @@
     "lucide-react": "^1.88.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "supabase": "^3.5.0",

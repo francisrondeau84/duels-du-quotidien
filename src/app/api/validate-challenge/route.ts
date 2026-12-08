@@ -34,8 +34,9 @@ function error(message: string, status: number) {
 
 /**
  * POST /api/validate-challenge
- * Corps : multipart/form-data { image: File, challenge: string }
- *     ou JSON { image: "data:image/jpeg;base64,...", challenge: string }
+ * Corps : multipart/form-data { image: File, dailyChallengeId: string } (utilisé par l'app :
+ *         le texte du défi est relu en base) ou { image, challenge: string } (texte libre),
+ *     ou JSON { image: "data:image/jpeg;base64,...", dailyChallengeId | challenge }
  * Réponse : { valid: boolean, comment: string, score: number }
  */
 export async function POST(request: NextRequest) {
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest) {
 
   let bytes: Uint8Array;
   let challenge: string;
+  let dailyChallengeId = "";
   try {
     if ((request.headers.get("content-type") ?? "").includes("application/json")) {
       const body = await request.json();
@@ -59,15 +61,29 @@ export async function POST(request: NextRequest) {
       if (!match) return error("Image manquante ou invalide.", 400);
       bytes = new Uint8Array(Buffer.from(match[1], "base64"));
       challenge = String(body.challenge ?? "");
+      dailyChallengeId = String(body.dailyChallengeId ?? "");
     } else {
       const form = await request.formData();
       const file = form.get("image");
       if (!(file instanceof Blob)) return error("Image manquante.", 400);
       bytes = new Uint8Array(await file.arrayBuffer());
       challenge = String(form.get("challenge") ?? "");
+      dailyChallengeId = String(form.get("dailyChallengeId") ?? "");
     }
   } catch {
     return error("Requête illisible.", 400);
+  }
+
+  // Défi du jour : le texte vient de la base, et seulement s'il a été libéré pour ce joueur (RLS).
+  if (dailyChallengeId) {
+    if (!/^[0-9a-f-]{36}$/i.test(dailyChallengeId)) return error("Défi inconnu.", 400);
+    const { data } = await supabase
+      .from("daily_challenges")
+      .select("challenges!inner(title, description)")
+      .eq("id", dailyChallengeId)
+      .maybeSingle();
+    if (!data) return error("Ce défi n'est pas (encore) disponible pour toi.", 404);
+    challenge = `${data.challenges.title} : ${data.challenges.description}`;
   }
 
   challenge = challenge.trim();

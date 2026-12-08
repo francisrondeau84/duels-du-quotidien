@@ -3,9 +3,9 @@ begin;
 
 insert into auth.users (id, email, instance_id, aud, role)
 values
-  ('00000000-0000-0000-0000-00000000000a', 'alice@test.local', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-00000000000b', 'bob@test.local',   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-00000000000c', 'eve@test.local',   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-00000000000a', 'alice@rls.test', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000000b', 'bob@rls.test',   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000000c', 'eve@rls.test',   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated');
 
 create temp table t (k text primary key, v text);
 grant all on t to authenticated, anon;

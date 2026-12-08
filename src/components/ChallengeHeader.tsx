@@ -27,7 +27,7 @@ export default function ChallengeHeader({ challenge }: { challenge: Challenge })
             <Timer className="size-3" /> Reste
           </p>
           <p className="font-mono text-sm font-semibold">
-            <Countdown durationSec={challenge.durationSec} />
+            <Countdown startsAt={challenge.releasedAt} durationSec={challenge.durationSec} />
           </p>
           <p className="flex items-center justify-end gap-1 text-[10px] text-white/50">
             <Bell className="size-3" /> {challenge.receivedAt}

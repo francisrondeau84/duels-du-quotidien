@@ -23,12 +23,121 @@ export type Database = {
   };
   public: {
     Tables: {
+      challenges: {
+        Row: {
+          active: boolean;
+          description: string;
+          emoji: string;
+          id: number;
+          points: number;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          description: string;
+          emoji: string;
+          id?: never;
+          points?: number;
+          title: string;
+        };
+        Update: {
+          active?: boolean;
+          description?: string;
+          emoji?: string;
+          id?: never;
+          points?: number;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      daily_challenges: {
+        Row: {
+          challenge_id: number;
+          created_at: string;
+          day: string;
+          id: string;
+          local_time: string;
+          room_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          challenge_id: number;
+          created_at?: string;
+          day: string;
+          id?: string;
+          local_time: string;
+          room_id: string;
+        };
+        Update: {
+          challenge_id?: number;
+          created_at?: string;
+          day?: string;
+          id?: string;
+          local_time?: string;
+          room_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "daily_challenges_challenge_id_fkey";
+            columns: ["challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "daily_challenges_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      daily_releases: {
+        Row: {
+          daily_challenge_id: string;
+          released_at: string;
+          scheduled_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          daily_challenge_id: string;
+          released_at?: string;
+          scheduled_at: string;
+          user_id: string;
+        };
+        Update: {
+          daily_challenge_id?: string;
+          released_at?: string;
+          scheduled_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "daily_releases_daily_challenge_id_fkey";
+            columns: ["daily_challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "daily_challenges";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "daily_releases_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar: string;
           created_at: string;
           display_name: string | null;
           id: string;
+          timezone: string;
         };
         ComputedFields: never;
         Insert: {
@@ -36,14 +145,58 @@ export type Database = {
           created_at?: string;
           display_name?: string | null;
           id: string;
+          timezone?: string;
         };
         Update: {
           avatar?: string;
           created_at?: string;
           display_name?: string | null;
           id?: string;
+          timezone?: string;
         };
         Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          last_success_at: string | null;
+          p256dh: string;
+          user_agent: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          last_success_at?: string | null;
+          p256dh: string;
+          user_agent?: string | null;
+          user_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          last_success_at?: string | null;
+          p256dh?: string;
+          user_agent?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       room_members: {
         Row: {
@@ -155,7 +308,29 @@ export type Database = {
       is_room_member: { Args: { p_room_id: string }; Returns: boolean };
       is_room_owner: { Args: { p_room_id: string }; Returns: boolean };
       join_room: { Args: { p_code: string }; Returns: string };
+      plan_daily_challenges: {
+        Args: { p_end_hour?: number; p_start_hour?: number };
+        Returns: number;
+      };
       regenerate_invite_code: { Args: { p_room_id: string }; Returns: string };
+      release_due_challenges: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          challenge_emoji: string;
+          challenge_title: string;
+          daily_id: string;
+          fresh: boolean;
+          room_emoji: string;
+          room_id: string;
+          room_name: string;
+          user_id: string;
+        }[];
+      };
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string };
+        Returns: undefined;
+      };
+      set_my_timezone: { Args: { p_tz: string }; Returns: undefined };
       shares_room_with: { Args: { p_user_id: string }; Returns: boolean };
     };
     Enums: {

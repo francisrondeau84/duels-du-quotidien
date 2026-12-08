@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { todayChallenge, type Friend } from "@/lib/mock-data";
+import type { Challenge, Friend } from "@/lib/mock-data";
 import { validateChallenge, type Verdict } from "@/lib/validate-challenge";
 import CameraView from "./CameraView";
 import Leaderboard from "./Leaderboard";
@@ -9,12 +9,18 @@ import type { StoryData } from "./StoryCard";
 import VerdictCard from "./VerdictCard";
 
 /** Points gagnés : la note de l'arbitre ramenée au barème du défi. */
-function pointsFor(verdict: Verdict) {
-  return verdict.valid ? Math.round((todayChallenge.points * verdict.score) / 100) : 0;
+function pointsFor(verdict: Verdict, challenge: Challenge) {
+  return verdict.valid ? Math.round((challenge.points * verdict.score) / 100) : 0;
 }
 
 /** Partie interactive de l'écran principal : caméra + verdict IA + classement. */
-export default function HomeScreen({ initialFriends, groupLabel }: { initialFriends: Friend[]; groupLabel: string }) {
+export default function HomeScreen({
+  challenge,
+  initialFriends,
+}: {
+  challenge: Challenge | null; // null : défi pas encore tombé, on n'affiche que le classement
+  initialFriends: Friend[];
+}) {
   const [friends, setFriends] = useState(initialFriends);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [story, setStory] = useState<StoryData | null>(null);
@@ -23,25 +29,25 @@ export default function HomeScreen({ initialFriends, groupLabel }: { initialFrie
   const submitted = Boolean(me?.postedToday);
 
   async function handleSubmit(photo: string) {
-    const challengeText = `${todayChallenge.title} : ${todayChallenge.description}`;
+    if (!challenge) return false;
     try {
-      const result = await validateChallenge(photo, challengeText);
+      const result = await validateChallenge(photo, challenge.id);
       setVerdict(result);
       setStory(
         result.valid
           ? {
               photo,
               verdict: result,
-              challengeTitle: todayChallenge.title,
-              groupLabel,
-              points: pointsFor(result),
+              challengeTitle: challenge.title,
+              groupLabel: challenge.groupName,
+              points: pointsFor(result, challenge),
               host: new URL(process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).host,
             }
           : null,
       );
       if (result.valid && !submitted) {
         // Scores encore locaux : ils seront enregistrés dans Supabase à l'étape suivante.
-        const pts = pointsFor(result);
+        const pts = pointsFor(result, challenge);
         setFriends((list) =>
           list.map((f) => (f.isMe ? { ...f, points: f.points + pts, postedToday: true, streak: f.streak + 1 } : f)),
         );
@@ -56,10 +62,15 @@ export default function HomeScreen({ initialFriends, groupLabel }: { initialFrie
 
   return (
     <>
-      <CameraView submitted={submitted} onSubmit={handleSubmit} />
+      {challenge && <CameraView submitted={submitted} onSubmit={handleSubmit} />}
       <Leaderboard friends={friends} />
       {verdict && (
-        <VerdictCard verdict={verdict} points={pointsFor(verdict)} story={story} onClose={() => setVerdict(null)} />
+        <VerdictCard
+          verdict={verdict}
+          points={challenge ? pointsFor(verdict, challenge) : 0}
+          story={story}
+          onClose={() => setVerdict(null)}
+        />
       )}
       {errorToast && (
         <div

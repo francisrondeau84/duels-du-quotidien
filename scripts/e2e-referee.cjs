@@ -2,6 +2,7 @@
 // puis : node scripts/e2e-referee.cjs /tmp
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { chromium, devices } = require('playwright');
+const { releaseToday } = require('./lib/release-today.cjs');
 const OUT = process.argv[2], BASE = 'http://localhost:3000';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const email = `carol${Date.now()}@test.local`;
@@ -37,8 +38,12 @@ async function getCode() {
   await p.getByPlaceholder(/Nom du groupe/).fill('Test IA');
   await p.getByRole('button', { name: /Créer et inviter/ }).click();
   await p.waitForURL(/nouveau=1/);
+  const roomId = p.url().match(/groupes\/([0-9a-f-]{36})/)[1];
   await p.getByRole('button', { name: /Jouer dans ce groupe/ }).click();
   await p.waitForURL(BASE + '/');
+  await releaseToday(roomId);
+  await p.reload();
+  await p.getByLabel('Prendre la photo').waitFor();
 
   // Cas d'erreur de la route, avec session
   const api = (body) => p.request.post(BASE + '/api/validate-challenge', body);
@@ -66,7 +71,7 @@ async function getCode() {
   await p.screenshot({ path: OUT + '/ai-2-verdict.png' });
   const dialog = await p.getByRole('dialog').innerText();
   console.log('✓ Verdict affiché :', dialog.replace(/\s+/g, ' '), `(envoi : ${Math.round(size / 1024)} Ko)`);
-  await p.getByRole('button', { name: 'Trop fort' }).click();
+  await p.getByRole('button', { name: 'Fermer' }).click();
   const board = await p.locator('ol').innerText();
   console.log('✓ Classement :', board.replace(/\s+/g, ' '));
   await p.screenshot({ path: OUT + '/ai-3-apres.png' });

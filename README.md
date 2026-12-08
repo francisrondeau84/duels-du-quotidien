@@ -39,6 +39,40 @@ et `challenge` en multipart, ou en JSON avec une data URL, et répond
 Fournisseur : `GEMINI_API_KEY` ou `OPENAI_API_KEY` dans `.env.local` (voir `.env.example`).
 Sans clé, `AI_PROVIDER=mock` donne un arbitre factice pour développer.
 
+## Défis surprises et notifications push
+
+Chaque jour, chaque groupe reçoit un défi tiré au sort et une **heure locale** aléatoire
+(entre 9 h et 21 h, réglable avec `CHALLENGE_START_HOUR` / `CHALLENGE_END_HOUR`).
+Chaque joueur est notifié à cette heure **dans son propre fuseau** : le fuseau est détecté par
+le téléphone et mis à jour automatiquement (voyages). Le chrono de 2 min part de la notification.
+
+`GET /api/cron/dispatch` (protégé par `CRON_SECRET`) planifie les défis puis libère et notifie
+ceux dont l'heure est passée. Il doit être appelé **toutes les 5 minutes** :
+
+- **Vercel Pro** : rien à faire, `vercel.json` déclare le cron (le plan Hobby n'autorise qu'un cron par jour).
+- **Gratuit, via Supabase** : activer les extensions `pg_cron` et `pg_net`, puis dans l'éditeur SQL :
+
+  ```sql
+  select cron.schedule('duels-dispatch', '*/5 * * * *', $$
+    select net.http_get(
+      url := 'https://ton-domaine/api/cron/dispatch',
+      headers := jsonb_build_object('Authorization', 'Bearer TON_CRON_SECRET')
+    ) $$);
+  ```
+
+En local : `npm run cron` déclenche un passage à la main.
+
+Mise en place :
+1. `npm run push:keys` puis renseigner `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+   `VAPID_SUBJECT` (un `mailto:` réel), `CRON_SECRET` et `SUPABASE_SECRET_KEY`.
+2. Les notifications ne marchent qu'en HTTPS et en production (`npm run build && npm start`).
+3. **iPhone** : iOS 16.4 minimum, et l'app doit être ajoutée à l'écran d'accueil (l'app l'explique).
+
+## Tests
+
+- `npm run db:test` : sécurité et planification (SQL).
+- `scripts/*.cjs|mjs` : parcours complets dans un navigateur (voir l'en-tête de chaque script).
+
 ## Architecture
 
 | Élément | Où |
@@ -49,6 +83,7 @@ Sans clé, `AI_PROVIDER=mock` donne un arbitre factice pour développer.
 | Rafraîchissement de session + protection des pages | `src/proxy.ts` |
 | Lecture des données côté serveur | `src/lib/dal.ts` |
 | Actions serveur (connexion, groupes) | `src/app/actions/` |
+| Cron défis + notifications | `src/app/api/cron/dispatch/route.ts`, `src/lib/push/`, `public/sw.js` |
 | Arbitre IA : `POST /api/validate-challenge` (Gemini ou OpenAI) | `src/app/api/validate-challenge/route.ts`, `src/lib/ai/referee.ts` |
 | Partage d'invitation (copie + WhatsApp / iMessage) | `src/components/InviteShare.tsx`, `src/lib/invite.ts` |
 

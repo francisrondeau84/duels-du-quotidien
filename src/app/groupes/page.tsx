@@ -2,6 +2,7 @@ import { ChevronRight, Crown, LogOut, Users } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
+import PushToggle from "@/components/PushToggle";
 import { Card, Screen } from "@/components/ui/Screen";
 import { getCurrentRoom, getMyRooms, requireUser } from "@/lib/dal";
 import CreateRoomForm from "./CreateRoomForm";
@@ -67,6 +68,8 @@ async function RoomsList() {
         <p className="mb-4 text-sm text-white/60">Famille, coloc, collègues… chaque groupe a son propre classement.</p>
         <CreateRoomForm />
       </Card>
+
+      <PushToggle />
 
       <p className="text-center text-sm text-white/40">Un ami t&apos;a invité ? Ouvre simplement son lien.</p>
     </div>
