@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Check, Images, RotateCcw, Send, SwitchCamera } from "lucide-react";
+import { Camera, Check, Images, Loader2, RotateCcw, Send, SwitchCamera } from "lucide-react";
 
 type Facing = "environment" | "user";
 type CameraState = "starting" | "ready" | "error";
@@ -11,7 +11,8 @@ export default function CameraView({
   onSubmit,
 }: {
   submitted: boolean;
-  onSubmit: (photo: string) => void;
+  /** Renvoie true si la photo est acceptée (on revient alors à la caméra). */
+  onSubmit: (photo: string) => Promise<boolean>;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -22,6 +23,7 @@ export default function CameraView({
   const [error, setError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -124,6 +126,16 @@ export default function CameraView({
         <img src={photo} alt="Ta photo" className="absolute inset-0 size-full object-cover" />
       )}
 
+      {/* Analyse en cours par l'arbitre IA */}
+      {photo && sending && (
+        <div className="absolute inset-0 grid place-items-center bg-black/40 backdrop-blur-[2px]">
+          <div className="relative size-40 overflow-hidden rounded-2xl ring-2 ring-yellow-400/80">
+            <div className="absolute inset-x-0 h-1 animate-[scan_1.4s_ease-in-out_infinite] bg-yellow-400 shadow-[0_0_20px_4px] shadow-yellow-400/60" />
+          </div>
+          <p className="absolute bottom-28 text-sm font-semibold">L&apos;arbitre examine ta photo…</p>
+        </div>
+      )}
+
       {/* Flash blanc */}
       <div
         className={`pointer-events-none absolute inset-0 bg-white transition-opacity duration-150 ${
@@ -177,18 +189,30 @@ export default function CameraView({
           <>
             <button
               onClick={() => setPhoto(null)}
+              disabled={sending}
               className="flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 text-sm font-semibold backdrop-blur-md active:scale-95"
             >
               <RotateCcw className="size-4" /> Reprendre
             </button>
             <button
-              onClick={() => {
-                onSubmit(photo);
-                setPhoto(null);
+              onClick={async () => {
+                setSending(true);
+                const accepted = await onSubmit(photo);
+                setSending(false);
+                if (accepted) setPhoto(null);
               }}
-              className="flex items-center gap-2 rounded-full bg-yellow-400 px-6 py-3 text-sm font-bold text-black shadow-lg shadow-yellow-400/30 active:scale-95"
+              disabled={sending}
+              className="flex items-center gap-2 rounded-full bg-yellow-400 px-6 py-3 text-sm font-bold text-black shadow-lg shadow-yellow-400/30 active:scale-95 disabled:opacity-70"
             >
-              Envoyer <Send className="size-4" />
+              {sending ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" /> Verdict…
+                </>
+              ) : (
+                <>
+                  Envoyer <Send className="size-4" />
+                </>
+              )}
             </button>
           </>
         ) : (

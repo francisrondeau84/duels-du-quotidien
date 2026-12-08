@@ -30,6 +30,15 @@ npm run dev
 4. Sur Vercel, définis `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    et `NEXT_PUBLIC_SITE_URL` (utilisée dans les liens d'invitation).
 
+## Arbitre IA
+
+`POST /api/validate-challenge` (joueur connecté) reçoit `image` (JPEG/PNG/WebP, 4 Mo max)
+et `challenge` en multipart, ou en JSON avec une data URL, et répond
+`{ "valid": boolean, "comment": string, "score": number }` (score de 0 à 100).
+
+Fournisseur : `GEMINI_API_KEY` ou `OPENAI_API_KEY` dans `.env.local` (voir `.env.example`).
+Sans clé, `AI_PROVIDER=mock` donne un arbitre factice pour développer.
+
 ## Architecture
 
 | Élément | Où |
@@ -40,6 +49,7 @@ npm run dev
 | Rafraîchissement de session + protection des pages | `src/proxy.ts` |
 | Lecture des données côté serveur | `src/lib/dal.ts` |
 | Actions serveur (connexion, groupes) | `src/app/actions/` |
+| Arbitre IA : `POST /api/validate-challenge` (Gemini ou OpenAI) | `src/app/api/validate-challenge/route.ts`, `src/lib/ai/referee.ts` |
 | Partage d'invitation (copie + WhatsApp / iMessage) | `src/components/InviteShare.tsx`, `src/lib/invite.ts` |
 
 Pages : `/connexion`, `/bienvenue`, `/` (jeu), `/groupes`, `/groupes/[id]`, `/rejoindre/[code]`.

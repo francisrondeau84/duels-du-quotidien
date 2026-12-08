@@ -2,8 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 
-// Pages accessibles sans être connecté.
-const PUBLIC_PATHS = ["/connexion", "/auth", "/rejoindre", "/hors-ligne"];
+// Pages accessibles sans être connecté. Les routes /api vérifient elles-mêmes
+// la session et répondent 401 en JSON plutôt qu'une redirection HTML.
+const PUBLIC_PATHS = ["/connexion", "/auth", "/rejoindre", "/hors-ligne", "/api"];
 
 /** Rafraîchit la session Supabase et protège les pages privées. */
 export async function updateSession(request: NextRequest) {
