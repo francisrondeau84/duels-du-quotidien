@@ -6,7 +6,7 @@ export default function ChallengeHeader({ challenge }: { challenge: Challenge })
   return (
     <header className="px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
       <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-md">
-        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-yellow-400/20 text-2xl">
+        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/10 text-2xl">
           {challenge.emoji}
         </div>
         <div className="min-w-0 flex-1">
